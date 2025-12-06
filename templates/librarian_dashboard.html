@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Librarian Dashboard | EduLibrary{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <h1 class="page-title">Welcome Librarian, {{ user.name }}</h1>
+    <p class="page-subtitle">Manage inventory and approve borrow/return requests.</p>
+
+    <div class="grid two-column">
+        <div class="card">
+            <h2>Manage Books</h2>
+            <form method="post" action="{{ url_for('add_book') }}" class="form grid two-column compact">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" required />
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <input type="text" name="author" required />
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" name="category" required />
+                </div>
+                <div class="form-group">
+                    <label>Total Copies</label>
+                    <input type="number" name="total_copies" min="1" value="1" required />
+                </div>
+                <div class="form-actions full-width">
+                    <button type="submit" class="btn btn-primary">Add Book</button>
+                </div>
+            </form>
+
+            <div class="table-wrapper mt-2">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Total</th>
+                            <th>Available</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                            <tr>
+                                <form method="post" action="{{ url_for('update_book', book_id=book.id) }}">
+                                    <td><input type="text" name="title" value="{{ book.title }}" /></td>
+                                    <td><input type="text" name="author" value="{{ book.author }}" /></td>
+                                    <td><input type="text" name="category" value="{{ book.category }}" /></td>
+                                    <td><input type="number" name="total_copies" value="{{ book.total_copies }}" min="1" /></td>
+                                    <td>{{ book.available_copies }}</td>
+                                    <td><button type="submit" class="btn btn-small btn-outline">Save</button></td>
+                                </form>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="6" class="empty-state">No books added yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Pending Requests</h2>
+            <div class="table-wrapper">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Book</th>
+                            <th>Type</th>
+                            <th>Requested</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in borrow_requests %}
+                            <tr>
+                                <td>{{ r.student.name }}</td>
+                                <td>{{ r.book.title }}</td>
+                                <td>
+                                    {% if r.status == 'PENDING' %}
+                                        <span class="badge badge-pending">Borrow</span>
+                                    {% elif r.status == 'RETURN_REQUEST' %}
+                                        <span class="badge badge-info">Return</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ r.requested_at.strftime('%d %b %Y') if r.requested_at }}</td>
+                                <td class="actions">
+                                    <form method="post" action="{{ url_for('approve_request', record_id=r.id) }}" class="inline-form">
+                                        <button type="submit" class="btn btn-small">Approve</button>
+                                    </form>
+                                    <form method="post" action="{{ url_for('reject_request', record_id=r.id) }}" class="inline-form">
+                                        <button type="submit" class="btn btn-small btn-outline">Reject</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="empty-state">No pending requests.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | EduLibrary{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <h1 class="page-title">Admin Console</h1>
+    <p class="page-subtitle">Manage users and monitor all library transactions.</p>
+
+    <div class="grid three-column">
+        <div class="card">
+            <h2>Create Librarian</h2>
+            <form method="post" action="{{ url_for('create_librarian') }}" class="form">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" name="name" required />
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" required />
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Create Librarian</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Students</h2>
+            <div class="table-wrapper small">
+                <table class="table compact">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Roll</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                            <tr>
+                                <td>{{ s.name }}</td>
+                                <td>{{ s.roll_number }}</td>
+                                <td>{{ s.email }}</td>
+                                <td>
+                                    <span class="badge {{ 'badge-success' if s.is_active else 'badge-muted' }}">
+                                        {{ 'Active' if s.is_active else 'Inactive' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if s.is_active %}
+                                        <form method="post" action="{{ url_for('deactivate_user', user_id=s.id) }}">
+                                            <button type="submit" class="btn btn-small btn-outline">Deactivate</button>
+                                        </form>
+                                    {% else %}
+                                        <form method="post" action="{{ url_for('activate_user', user_id=s.id) }}">
+                                            <button type="submit" class="btn btn-small">Activate</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="empty-state">No students registered yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Librarians</h2>
+            <div class="table-wrapper small">
+                <table class="table compact">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in librarians %}
+                            <tr>
+                                <td>{{ l.name }}</td>
+                                <td>{{ l.email }}</td>
+                                <td>
+                                    <span class="badge {{ 'badge-success' if l.is_active else 'badge-muted' }}">
+                                        {{ 'Active' if l.is_active else 'Inactive' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if l.is_active %}
+                                        <form method="post" action="{{ url_for('deactivate_user', user_id=l.id) }}">
+                                            <button type="submit" class="btn btn-small btn-outline">Deactivate</button>
+                                        </form>
+                                    {% else %}
+                                        <form method="post" action="{{ url_for('activate_user', user_id=l.id) }}">
+                                            <button type="submit" class="btn btn-small">Activate</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="empty-state">No librarians created yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-2">
+        <h2>Recent Transactions</h2>
+        <div class="table-wrapper">
+            <table class="table compact">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Book</th>
+                        <th>Action</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                        <tr>
+                            <td>{{ t.timestamp.strftime('%d %b %Y %H:%M') }}</td>
+                            <td>{{ t.user_id }}</td>
+                            <td>{{ t.book_id or '-' }}</td>
+                            <td><span class="badge badge-info">{{ t.action }}</span></td>
+                            <td>{{ t.notes or '-' }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="empty-state">No transactions yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

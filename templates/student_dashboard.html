@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard | EduLibrary{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <h1 class="page-title">Hello, {{ user.name }} 👋</h1>
+    <p class="page-subtitle">Search, request, and track your borrowed books.</p>
+
+    <div class="grid two-column">
+        <div class="card">
+            <h2>Search Catalog</h2>
+            <form method="get" action="{{ url_for('student_dashboard') }}" class="form-inline">
+                <input type="text" name="q" placeholder="Title or author" value="{{ search_query }}" />
+                <input type="text" name="category" placeholder="Category" value="{{ search_category }}" />
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+            <div class="table-wrapper">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Available</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                            <tr>
+                                <td>{{ book.title }}</td>
+                                <td>{{ book.author }}</td>
+                                <td>{{ book.category }}</td>
+                                <td>{{ book.available_copies }}</td>
+                                <td>
+                                    {% if book.available_copies > 0 %}
+                                        <form method="post" action="{{ url_for('request_borrow', book_id=book.id) }}">
+                                            <button type="submit" class="btn btn-small">Request</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="badge badge-muted">Not available</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="empty-state">No books found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Your Borrowed Books</h2>
+            <div class="table-wrapper">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Status</th>
+                            <th>Requested</th>
+                            <th>Due Date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in borrowed %}
+                            <tr>
+                                <td>{{ record.book.title }}</td>
+                                <td><span class="badge badge-{{ record.status|lower }}">{{ record.status.replace('_', ' ') }}</span></td>
+                                <td>{{ record.requested_at.strftime('%d %b %Y') if record.requested_at }}</td>
+                                <td>{{ record.due_date.strftime('%d %b %Y') if record.due_date }}</td>
+                                <td>
+                                    {% if record.status == 'BORROWED' %}
+                                        <form method="post" action="{{ url_for('request_return', record_id=record.id) }}">
+                                            <button type="submit" class="btn btn-small btn-outline">Request Return</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="empty-state">No borrow history yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
